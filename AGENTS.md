@@ -174,7 +174,7 @@ SelfishNet v2/
 │   ├── SelfishNetV2.Drivers/        #   wpcap FFI, PcapCaptureSession, LoopbackDriver, probes, ABI self-test
 │   ├── SelfishNetV2.Engines/        #   IEngineSession, EngineSessionBase, LegacyEngine, ModernEngine
 │   ├── SelfishNetV2.Services/       #   Localization, Settings, KnownDevices, EngineOrchestrator, formatter
-│   ├── SelfishNetV2.App/            #   WPF shell: Themes/, Theming/, Controls/, ViewModels/, Views/
+│   ├── SelfishNetV2.App/            #   WPF shell: Assets/, Themes/, Theming/, Controls/, ViewModels/, Views/
 │   ├── SelfishNetV2.Tests/          #   127 tests
 │   ├── Directory.Build.targets      #   OS floor + WinRT projection exclusion
 │   └── publish.bat                  #   self-contained x64 publish

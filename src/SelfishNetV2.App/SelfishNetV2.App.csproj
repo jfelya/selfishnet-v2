@@ -7,6 +7,10 @@
     <ProjectReference Include="..\SelfishNetV2.Services\SelfishNetV2.Services.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Resource Include="Assets\selfishnet.ico" />
+  </ItemGroup>
+
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
@@ -16,6 +20,7 @@
     <AssemblyName>SelfishNetV2</AssemblyName>
     <Version>2.0.0</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\selfishnet.ico</ApplicationIcon>
   </PropertyGroup>
 
 </Project>

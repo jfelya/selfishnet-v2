@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:SelfishNetV2.App.Controls"
         Title="SelfishNet v2"
+        Icon="Assets/selfishnet.ico"
         Width="1280" Height="780" MinWidth="880" MinHeight="470"
         WindowState="Maximized"
         WindowStartupLocation="CenterScreen"
