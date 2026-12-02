@@ -41,7 +41,7 @@ single elevated restart only if the driver is restricted.
 | Auto-discovery (60 s background sweep + passive ARP learning) | ✅ |
 | Robust healing (registry-backed, broadcast gratuitous, gateway re-resolve) | ✅ |
 | Reactive ARP defense (Modern engine) | ✅ |
-| Automated tests | ✅ 127/127 green |
+| Automated tests | ✅ 130/130 green |
 
 **Portable build:** run `src/publish.bat` → one self-contained x64 exe in
 `publish/x64/SelfishNetV2.exe`. The root copy is local convenience only and is
@@ -101,7 +101,7 @@ git-ignored. No .NET install is needed — copy it anywhere.
 
 ```powershell
 dotnet build src/SelfishNetV2.sln -c Release      # build everything
-dotnet test  src/SelfishNetV2.sln -c Release      # 127 tests (no hardware/admin needed)
+dotnet test  src/SelfishNetV2.sln -c Release      # 130 tests (no hardware/admin needed)
 src/publish.bat                                    # self-contained x64 exe
 tools\clean.cmd                                    # reclaim build output (~1 GB after publishing)
 ```

@@ -26,6 +26,11 @@ public sealed class DeviceCatalog
 
     public Device AddOrUpdate(uint ipKey, ulong macKey, bool isGateway = false, bool isLocal = false)
     {
+        // A known MAC can reappear at a new IP after a DHCP lease change. Remember
+        // where it was so the stale row can be dropped once the new one exists.
+        uint previousIpForMac = 0;
+        if (macKey != 0) _ipByMac.TryGetValue(macKey, out previousIpForMac);
+
         bool isNew = !_byIp.ContainsKey(ipKey);
         bool identityChanged = false;
         var dev = _byIp.AddOrUpdate(ipKey,
@@ -57,6 +62,14 @@ public sealed class DeviceCatalog
         if (macKey != 0) _ipByMac[macKey] = ipKey;
         if (isNew) DeviceAdded?.Invoke(dev);
         else if (identityChanged) DeviceUpdated?.Invoke(dev);
+
+        // Same device, new lease: keep one row instead of a ghost of the old address.
+        // Only drop the old row when it really still belongs to this MAC — the old IP
+        // may already have been reused by a different physical device.
+        if (previousIpForMac != 0 && previousIpForMac != ipKey &&
+            _byIp.TryRemove(previousIpForMac, out var moved) && moved.MacKey == macKey)
+            DeviceRemoved?.Invoke(moved);
+
         return dev;
     }
 

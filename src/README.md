@@ -1,7 +1,7 @@
 # src/ — Clean Rebuild
 
 Stack: **C# / .NET 10 / WPF**, self-contained single-file build for `win-x64`.
-Implemented end-to-end; the solution builds clean and all 127 tests pass.
+Implemented end-to-end; the solution builds clean and all 130 tests pass.
 
 ```powershell
 dotnet build SelfishNetV2.sln -c Release
@@ -17,8 +17,8 @@ src/
   SelfishNetV2.sln
   SelfishNetV2.Core/          # DTOs, DeviceCatalog, ArpFrameBuilder, TokenBucket
   SelfishNetV2.Drivers/       # IPcapDriver, WpcapDriver, LoopbackDriver, PcapCaptureSession, ABI self-test
-  SelfishNetV2.Engines/       # IEngineSession, LegacyEngine, ModernEngine, EngineOrchestrator glue
-  SelfishNetV2.Services/      # Localization, Settings, KnownDevices, SpeedFormatter
+  SelfishNetV2.Engines/       # IEngineSession, LegacyEngine, ModernEngine
+  SelfishNetV2.Services/      # Localization, Settings, KnownDevices, EngineOrchestrator, SpeedFormatter
   SelfishNetV2.App/           # WPF shell (dark/light themes, live bandwidth charts)
   SelfishNetV2.Tests/         # parity vectors, ABI test, shutdown hammer, fault matrix
 ..\publish\                   # single-file portable .exe output (root-level folder)

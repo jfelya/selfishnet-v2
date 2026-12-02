@@ -149,9 +149,7 @@ El procedimiento de restauración incluye:
     dispositivo. Estos anuncios intentan actualizar las cachés ARP,
     incluso en equipos que no respondieron a las correcciones unicast.
 
-La aplicación registra los dispositivos cuyas asociaciones ARP ha modificado, independientemente del estado actual de sus casillas de selección. Esto ayuda a evitar que algún dispositivo quede fuera del proceso de restauración.
-
-Si desmarcas un dispositivo mientras la sesión está activa, la aplicación intenta restaurar inmediatamente sus asociaciones ARP. Detener el control del tráfico, cambiar de motor, cambiar de adaptador de red o eliminar un dispositivo del catálogo activo también activa el procedimiento de restauración correspondiente.
+La aplicación registra los dispositivos cuyas asociaciones ARP ha modificado, independientemente del tráfico que esté circulando. Esto ayuda a evitar que algún dispositivo quede fuera del proceso de restauración. Todos los dispositivos descubiertos se controlan automáticamente; no hay un interruptor de suplantación por dispositivo. Detener el control del tráfico, cambiar de motor, cambiar de adaptador de red o eliminar un dispositivo del catálogo activo también activa el procedimiento de restauración correspondiente.
 
 Antes de realizar la restauración, la aplicación intenta resolver la dirección MAC del router si ya no la conoce. Si no consigue completar la restauración, conserva el registro del dispositivo afectado para volver a intentarlo cuando sea posible.
 

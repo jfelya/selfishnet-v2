@@ -1,3 +1,4 @@
+using System.IO;
 using SelfishNetV2.Core;
 using SelfishNetV2.Services;
 using Xunit;
@@ -139,5 +140,36 @@ public class KnownDevicesStoreTests
 
         Assert.False(store.TryApplyByName(fresh, "POCO-X6-Pro-5G"));
         Assert.Equal(42_000, fresh.CapDownBytesPerSec);
+    }
+
+    [Fact]
+    public void SightingTouch_CoalescesWrites_ButEditsStillWriteImmediately()
+    {
+        string path = Path.Combine(Path.GetTempPath(),
+            "SelfishNetV2-touch-" + Guid.NewGuid().ToString("N") + ".json");
+        try
+        {
+            var store = KnownDevicesStore.Load(path);
+
+            store.Touch(Make(0xC0A80164, 0xAABBCCDDEE01));
+            Assert.Equal(1, store.SaveCount);            // first sighting persists
+
+            store.Touch(Make(0xC0A80165, 0xAABBCCDDEE02));
+            Assert.Equal(1, store.SaveCount);            // coalesced, no per-device write
+
+            var edited = Make(0xC0A80166, 0xAABBCCDDEE03);
+            edited.CapDownBytesPerSec = 128_000;
+            store.Update(edited);
+            Assert.Equal(2, store.SaveCount);            // a real edit writes immediately
+
+            var reloaded = KnownDevicesStore.Load(path);
+            Assert.True(reloaded.ApplyTo(Make(0xC0A80166, 0xAABBCCDDEE03)));
+        }
+        finally
+        {
+            File.Delete(path);
+            File.Delete(path + ".bak");
+            File.Delete(path + ".tmp");
+        }
     }
 }

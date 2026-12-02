@@ -56,6 +56,36 @@ public class DeviceCatalogTests
     }
 
     [Fact]
+    public void MacMovesToNewIp_DropsTheOldRow()
+    {
+        var c = new DeviceCatalog();
+        var removed = new List<uint>();
+        c.DeviceRemoved += d => removed.Add(d.IpKey);
+
+        c.AddOrUpdate(0xC0A80164, 0xAABBCCDDEE01);              // .100
+        c.AddOrUpdate(0xC0A80165, 0xAABBCCDDEE01);              // .101, same device
+
+        Assert.Equal(1, c.Count);
+        Assert.Equal(new uint[] { 0xC0A80164 }, removed);
+        Assert.False(c.TryGetByIp(0xC0A80164, out _));
+        Assert.True(c.TryGetByMac(0xAABBCCDDEE01, out var moved));
+        Assert.Equal(0xC0A80165u, moved.IpKey);
+    }
+
+    [Fact]
+    public void MacMovesToReusedIp_KeepsTheNewOwnerRow()
+    {
+        var c = new DeviceCatalog();
+        c.AddOrUpdate(0xC0A80164, 0xAABBCCDDEE01);
+        c.AddOrUpdate(0xC0A80164, 0x001122334455);              // old IP reused by another device
+        c.AddOrUpdate(0xC0A80165, 0xAABBCCDDEE01);              // the original device returns elsewhere
+
+        Assert.Equal(2, c.Count);                               // .100 (new owner) + .101 (original)
+        Assert.True(c.TryGetByIp(0xC0A80164, out var owner));
+        Assert.Equal(0x001122334455UL, owner.MacKey);
+    }
+
+    [Fact]
     public void Snapshot_IsSortedByIp()
     {
         var c = new DeviceCatalog();

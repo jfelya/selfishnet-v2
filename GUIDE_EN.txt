@@ -133,7 +133,7 @@ The restoration procedure includes:
     device. These attempt to refresh ARP caches, including on
     machines that did not respond to the unicast corrections.
 
-The app tracks every device whose ARP mappings it has modified, independently of the current checkboxes. This helps ensure that devices are not overlooked during restoration. Unchecking a device during an active session triggers an immediate restoration attempt for that device. Stopping traffic shaping, switching engines, changing network adapters, and removing a device from the active catalog also trigger the appropriate restoration procedure.
+The app tracks every device whose ARP mappings it has modified, independently of the traffic currently flowing. This helps ensure that devices are not overlooked during restoration. Every discovered device is controlled automatically — there is no per-device spoof switch. Stopping traffic shaping, switching engines, changing network adapters, and removing a device from the active catalog all trigger the appropriate restoration procedure.
 
 Before healing, the app attempts to resolve the router's MAC address if it is no longer known. If restoration cannot be completed, the app retains the affected device's record for another attempt when possible.
 

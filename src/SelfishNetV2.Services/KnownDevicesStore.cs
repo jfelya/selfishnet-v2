@@ -14,6 +14,11 @@ public sealed class KnownDevicesStore
     private readonly object _lock = new();
     private readonly bool _inMemory;
     private readonly string _filePath;
+    private DateTime _lastSaveUtc = DateTime.MinValue;
+
+    /// <summary>Discovery sightings are metadata, not user intent: coalesce their disk
+    /// writes so a 60 s sweep does not rewrite the whole file once per device.</summary>
+    private static readonly TimeSpan SightSaveInterval = TimeSpan.FromSeconds(5);
 
     private KnownDevicesStore(bool inMemory, string filePath)
     {
@@ -74,6 +79,7 @@ public sealed class KnownDevicesStore
             AtomicFile.WriteAllText(_filePath, JsonSerializer.Serialize(_map,
                 new JsonSerializerOptions { WriteIndented = true }));
             SaveCount++;
+            _lastSaveUtc = DateTime.UtcNow;
         }
         catch { /* non-fatal */ }
     }
@@ -172,6 +178,29 @@ public sealed class KnownDevicesStore
     }
 
     public void Update(Device dev) => UpdateMany(new[] { dev });
+
+    /// <summary>
+    /// Records a discovery sighting (last IP, resolved name, last-seen time) in memory
+    /// and persists it at most once per <see cref="SightSaveInterval"/>. User edits go
+    /// through <see cref="Update"/>, which always writes immediately.
+    /// </summary>
+    public void Touch(Device dev)
+    {
+        if (!Storable(dev.MacKey)) return;
+        lock (_lock)
+        {
+            var e = GetOrCreate(dev.MacKey);
+            string ip = NetKeys.FormatIp(dev.IpKey);
+            e.LastIp = ip;
+            if (!string.IsNullOrWhiteSpace(dev.Name) &&
+                !string.Equals(dev.Name, ip, StringComparison.Ordinal))
+                e.SystemName = dev.Name;
+            e.LastSeenUtc = DateTime.UtcNow;
+
+            if (DateTime.UtcNow - _lastSaveUtc < SightSaveInterval) return;
+            Save();
+        }
+    }
 
     /// <summary>Update several devices under one lock and one disk write.</summary>
     public void UpdateMany(IEnumerable<Device> devices)

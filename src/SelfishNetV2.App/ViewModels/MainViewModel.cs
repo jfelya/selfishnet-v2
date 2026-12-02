@@ -203,6 +203,9 @@ public sealed class MainViewModel : ObservableObject
     private void PickAdapter()
     {
         if (_orch == null) return;
+        // Adapter recovery owns the picker: opening one while the old LAN is being
+        // dropped would race the session teardown.
+        if (_recovering != 0) return;
         var list = _adapters.GetUsableAdapters();
         if (list.Count == 0)
         {
@@ -219,21 +222,26 @@ public sealed class MainViewModel : ObservableObject
         IsBusy = true;
         Task.Run(() =>
         {
-            bool ok = _orch.OpenAdapter(selected);
+            bool ok = false;
+            try { ok = _orch.OpenAdapter(selected); }
+            catch { ok = false; } // never leave the shell stuck in Busy after a driver fault
             Dispatch(() =>
             {
                 IsBusy = false;
-                if (ok)
+                // A recovery may have dropped this adapter while it was opening;
+                // that path refreshes the state and owns the next prompt.
+                if (ok && _orch.CurrentAdapter?.Id == selected.Id)
                 {
                     _settings.LastAdapterId = selected.Id;
                     _settings.Save();
+                    RefreshState();
                 }
-                else
+                else if (!ok)
                 {
                     MessageRequested?.Invoke(LocalizationManager.Get("MsgDriverError", "open failed"),
                         LocalizationManager.Get("AppTitle"), true);
+                    RefreshState();
                 }
-                RefreshState();
             });
         });
     }
@@ -365,13 +373,16 @@ public sealed class MainViewModel : ObservableObject
             RefreshState();
             MessageRequested?.Invoke(LocalizationManager.Get("MsgAdapterRemoved"),
                 LocalizationManager.Get("AppTitle"), false);
-            if (_adapters.GetUsableAdapters().Count > 0) PickAdapter();
         }
         finally
         {
             IsBusy = false;
             Interlocked.Exchange(ref _recovering, 0);
         }
+
+        // A late adapter open may have restored a session while recovery was running;
+        // only prompt when there is still nothing open.
+        if (_orch.Session == null && _adapters.GetUsableAdapters().Count > 0) PickAdapter();
     }
 
     // ---------------- engine event handling ----------------

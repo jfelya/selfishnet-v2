@@ -1,6 +1,6 @@
 # SelfishNet v2 — Project Rules & Context
 
-> **Read this first.** Git history was intentionally rewritten on 2026-10-19 to purge
+> **Read this first.** Git history was intentionally rewritten on 2026-11-01 to purge
 > ~200 MB of committed binaries, so this file — not the commit log — carries the project
 > story, decisions and state. It is kept current after every working session.
 >
@@ -46,22 +46,22 @@ ARP discovery, bidirectional ARP spoofing, traffic shaping and per-device blocki
 - **Defaults:** Spanish UI + dark theme, window starts maximized.
 - **Only external prerequisite:** Npcap (or legacy WinPcap). The app itself needs no installer.
 
-## 2. Current state (verified 2026-11-14 at `dedb1ff`)
+## 2. Current state (verified 2026-12-02)
 
 | Item | State |
 |---|---|
-| Build | `dotnet build src/SelfishNetV2.sln -c Release` → 0 warnings, 0 errors at `dedb1ff` |
-| Tests | **127/127 green** in ~18 s (no hardware, no admin); last verified at `dedb1ff` |
+| Build | `dotnet build src/SelfishNetV2.sln -c Release` → 0 warnings, 0 errors |
+| Tests | **130/130 green** in ~16 s (no hardware, no admin); last verified in the 2026-12-02 QC pass |
 | Package audit | Clean; no package changes since |
 | Field test | An earlier build limited a phone on a real LAN (both engines, live switch, healing); the current x64 build is **not yet field-tested** |
 | Adapter switch | `NetworkChange` watcher is unit-tested but has **no live test** |
-| Artifacts | Local `SelfishNetV2-x64.exe` (62.1 MB), rebuilt 2026-11-13 from .NET 10 x64 source; git-ignored, not in a clone |
+| Artifacts | Local `SelfishNetV2-x64.exe` (62.7 MB), rebuilt 2026-12-02 from .NET 10 x64 source; git-ignored, not in a clone |
 | Build output | Cleaned; `publish/`, `src/**/bin`, `src/**/obj` absent |
 | OS support | Windows 10 1607 → 22H2 and all Windows 11 releases; floor declared and guard-tested |
 | Elevation | Starts unelevated; offers one elevated restart only if Npcap restricts the driver |
 | Repo | Source + docs + guides; reference/prototype removed; x86 exe and worktrees gone; portable exes git-ignored |
 
-## 2b. Active workstream — hardening (started 2026-10-28)
+## 2b. Completed workstream — hardening (2026-10-28 → 2026-10-29)
 
 - Branch/worktree: `revamp-hardening`, merged into `main` on 2026-10-29; worktree
   removed after integration.
@@ -89,7 +89,7 @@ ARP discovery, bidirectional ARP spoofing, traffic shaping and per-device blocki
   commit the root executables (they are git-ignored); `reference/` and
   `prototype/` were removed on 2026-10-29 after the hardening branch was accepted.
 
-## 2c. Current workstream — .NET 10, x64-only, network recovery (2026-11-13)
+## 2c. Completed workstream — .NET 10, x64-only, network recovery (2026-11-13)
 
 - Stack: .NET 10 LTS, WPF, single self-contained x64 exe.
 - Network recovery: adapter removal/change is detected from Npcap errors and
@@ -106,7 +106,7 @@ ARP discovery, bidirectional ARP spoofing, traffic shaping and per-device blocki
 
 ```powershell
 dotnet build src/SelfishNetV2.sln -c Release      # build everything
-dotnet test  src/SelfishNetV2.sln -c Release      # 127 tests, no hardware/admin needed
+dotnet test  src/SelfishNetV2.sln -c Release      # 130 tests, no hardware/admin needed
 src\publish.bat                                    # → publish\x64\SelfishNetV2.exe
 tools\clean.cmd                                    # reclaim build output (~1 GB after publishing)
 ```
@@ -175,12 +175,15 @@ SelfishNet v2/
 │   ├── SelfishNetV2.Engines/        #   IEngineSession, EngineSessionBase, LegacyEngine, ModernEngine
 │   ├── SelfishNetV2.Services/       #   Localization, Settings, KnownDevices, EngineOrchestrator, formatter
 │   ├── SelfishNetV2.App/            #   WPF shell: Assets/, Themes/, Theming/, Controls/, ViewModels/, Views/
-│   ├── SelfishNetV2.Tests/          #   127 tests
+│   ├── SelfishNetV2.Tests/          #   130 tests
 │   ├── Directory.Build.targets      #   OS floor + WinRT projection exclusion
 │   └── publish.bat                  #   self-contained x64 publish
 ├── tools/                           # clean.cmd/ps1 + README
 └── publish/                         # build output (git-ignored)
 ```
+
+The icon source `docs/selfishnet icon.png` is local-only (untracked, by owner request);
+`src/SelfishNetV2.App/Assets/selfishnet.ico` is the committed build input.
 
 ## 6. Decisions log (why things are the way they are)
 
@@ -221,26 +224,25 @@ Rules adopted (keep them):
 6. Failure paths are tested on `LoopbackDriver` — no hardware required.
 7. Promises stay scoped (healing is best-effort; say so).
 
-## 8. Test map (127 tests)
+## 8. Test map (130 tests)
 
 | File | Guards |
 |---|---|
 | `ArpFrameBuilderParityTests` | Byte-for-byte ARP frames (request/poison/self-refresh/inert/restore) + parsing |
 | `PcapAbiTests`, `CompatibilityTests` | 16-byte LLP64 `pcap_pkthdr`, header sanity, declared Win10 1607 floor |
 | `PacketClassifierTests` | Source-MAC flows, VLAN walk, short frames |
-| `DeviceCatalogTests` | Dual index, MAC re-indexing, sorting, spoof-target filtering |
+| `DeviceCatalogTests` | Dual index, MAC re-indexing, MAC moving to a new IP (no ghost row), sorting, spoof-target filtering |
 | `TokenBucketTests` | Unlimited rate, sustained rate, deficit rule, clamp-not-refill |
 | `SpeedFormatterTests` | KByte/s ↔ KBit/s conversion and formatting rules |
-| `EngineIntegrationTests` | Learning, burst shapes, forwarding/rewriting, blocking, caps, exact 35-pair healing, engine swap, adapter-switch healing, no-gateway hard fail |
+| `EngineIntegrationTests` | Learning, burst shapes, forwarding/rewriting, blocking, caps, exact 35-pair healing, engine swap, adapter-switch healing, adapter drop clears the session and rows, no-gateway hard fail |
 | `EngineRobustnessTests` | Reactive poison, broadcast healing, untarget heal, close retry, 10 000-frame burst, auto-scan, close-after-stop silence |
-| `KnownDevicesStoreTests` | Settings follow rotated MACs: exact MAC → last IP → hostname; no override once applied |
+| `KnownDevicesStoreTests` | Settings follow rotated MACs: exact MAC → last IP → hostname; no override once applied; sighting writes coalesced |
+| `DeviceIdentityTests` | Global-MAC replacement resets policy; randomized (local) MAC rotation keeps it |
 | `ShutdownHammerTests` | 300 start/stop/dispose cycles; engine open/close under load |
-| `CaptureSafetyTests` | Stuck receive thread is leaked, not closed; fatal receive error stops shaping and heals |
+| `CaptureSafetyTests` | Stuck receive thread is leaked, not closed; fatal receive error stops shaping and heals; `ERROR_DEVICE_REMOVED` is classified as `AdapterRemoved` |
 | `PersistenceTests` | Atomic save, `.bak` recovery, corrupt-main fallback, one-write bulk update |
 | `ViewModelStateTests`, `AdapterMatchTests` | Saved cap rendering, sub-1 display, in-progress cap edit guard, no pcap GUID match |
 | `SingleInstanceTests` | A second copy cannot acquire the named mutex |
-| `CaptureSafetyTests` (new case) | `ERROR_DEVICE_REMOVED` is classified as `AdapterRemoved` and stops shaping |
-| `EngineIntegrationTests` (new case) | Dropping an adapter clears the session and old LAN rows |
 
 ## 9. Environment and prerequisites
 
@@ -312,6 +314,12 @@ Rules adopted (keep them):
     .NET 10 LTS and a single x64 publish; added adapter-removal detection and a
     `NetworkChange` watcher that stops shaping, drops the old LAN rows, and prompts for
     the new adapter. Tests: 127/127.
+17. **Icon + QC pass (2026-12-02)** — added the multi-size app/exe icon from the badge
+    (simplified 16–24 px variant for legibility); a known MAC that moves to a new IP now
+    replaces its old row instead of leaving a ghost; adapter recovery cannot open a picker
+    mid-teardown and a failed open always clears Busy; discovery sightings coalesce their
+    disk writes; the driver access probe tries every device; guides no longer mention the
+    removed per-device spoof switch. Tests: **130/130**.
 
 ## 11. Backlog (see `docs/PENDING.md`)
 

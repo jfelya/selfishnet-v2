@@ -28,7 +28,7 @@ public static class DriverAccessProbe
         if (devices.Count == 0) return DriverAccess.Unknown;
 
         bool accessError = false;
-        foreach (var dev in devices.Take(3))
+        foreach (var dev in devices)
         {
             try
             {

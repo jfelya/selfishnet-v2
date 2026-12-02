@@ -220,7 +220,7 @@ public sealed class EngineOrchestrator : IDisposable
     private void OnDeviceAdded(Device dev)
     {
         _known.ApplyTo(dev); // remembered name/caps/block/target by MAC
-        _known.Update(dev);  // record LastIp/LastSeen on sighting, not only on edits
+        _known.Touch(dev);   // record LastIp/LastSeen on sighting, coalesced to one write
         // Background hostname resolution; catalog notifies the UI when done.
         if (dev.IsGateway || dev.IsLocalPc) return;
         _ = Task.Run(async () =>
